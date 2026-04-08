@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dark Age — فريق لصنع وقتل الملل</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Cairo:wght@300;400;600;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg:       #07050f;
+      --bg2:      #0c0818;
+      --bg3:      #110d1f;
+      --neon-g:   #c084fc;
+      --neon-b:   #f472b6;
+      --neon-g2:  #a855f7;
+      --text:     #ede9fe;
+      --muted:    #7c6fa0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      background-image: radial-gradient(ellipse at 20% 20%, rgba(168,85,247,.07) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 80%, rgba(244,114,182,.05) 0%, transparent 50%);
+      color: var(--text);
+      font-family: 'Tajawal', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--neon-g); border-radius: 2px; }
+
+    /* ─── Cursor ─── */
+    body { cursor: none; }
+    #cursor {
+      position: fixed; z-index: 9999;
+      width: 12px; height: 12px;
+      background: var(--neon-g);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: transform .1s, width .2s, height .2s, background .2s;
+      box-shadow: 0 0 12px var(--neon-g), 0 0 24px var(--neon-g);
+    }
+    #cursor-ring {
+      position: fixed; z-index: 9998;
+      width: 32px; height: 32px;
+      border: 1px solid var(--neon-b);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: transform .15s ease-out, width .2s, height .2s;
+      opacity: .6;
+    }
+
+    /* ─── Noise overlay ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: .025;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ─── Glow utilities ─── */
+    .glow-g  { text-shadow: 0 0 8px var(--neon-g), 0 0 20px var(--neon-g); }
+    .glow-b  { text-shadow: 0 0 8px var(--neon-b), 0 0 20px var(--neon-b); }
+    .glow-border-g { box-shadow: 0 0 0 1px var(--neon-g), 0 0 16px rgba(192,132,252,.15); }
+    .glow-border-b { box-shadow: 0 0 0 1px var(--neon-b), 0 0 16px rgba(244,114,182,.15); }
+
+    /* ─── Navbar ─── */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(7,5,15,.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(192,132,252,.1);
+      transition: border-color .3s;
+    }
+    #navbar.scrolled { border-bottom-color: rgba(192,132,252,.3); }
+
+    .nav-link {
+      position: relative;
+      color: #aaa;
+      font-size: .875rem;
+      font-weight: 500;
+      text-decoration: none;
+      padding: .25rem 0;
+      transition: color .2s;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute; bottom: -2px; right: 0;
+      width: 0; height: 1px;
+      background: var(--neon-g);
+      box-shadow: 0 0 6px var(--neon-g);
+      transition: width .3s;
+    }
+    .nav-link:hover { color: var(--neon-g); }
+    .nav-link:hover::after { width: 100%; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .65rem 1.5rem;
+      background: transparent;
+      border: 1px solid var(--neon-g);
+      color: var(--neon-g);
+      border-radius: 4px;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      font-size: .95rem;
+      cursor: none;
+      text-decoration: none;
+      transition: background .25s, box-shadow .25s, transform .15s;
+    }
+    .btn-primary:hover {
+      background: rgba(192,132,252,.1);
+      box-shadow: 0 0 20px rgba(192,132,252,.4), inset 0 0 20px rgba(192,132,252,.05);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .65rem 1.5rem;
+      background: transparent;
+      border: 1px solid var(--neon-b);
+      color: var(--neon-b);
+      border-radius: 4px;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      font-size: .95rem;
+      cursor: none;
+      text-decoration: none;
+      transition: background .25s, box-shadow .25s, transform .15s;
+    }
+    .btn-secondary:hover {
+      background: rgba(244,114,182,.1);
+      box-shadow: 0 0 20px rgba(244,114,182,.4), inset 0 0 20px rgba(244,114,182,.05);
+      transform: translateY(-2px);
+    }
+
+    /* ─── Hero canvas & particles ─── */
+    #hero-canvas {
+      position: absolute; inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero-line {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--neon-g), transparent);
+      opacity: .3;
+    }
+
+    /* ─── Glitch text ─── */
+    .glitch {
+      position: relative;
+      animation: glitch-base 4s infinite;
+    }
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      background: transparent;
+    }
+    .glitch::before {
+      color: var(--neon-b);
+      clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+      animation: glitch-1 4s infinite;
+      transform: translateX(-2px);
+    }
+    .glitch::after {
+      color: var(--neon-g);
+      clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+      animation: glitch-2 4s infinite;
+      transform: translateX(2px);
+    }
+    @keyframes glitch-base {
+      0%,90%,100% { transform: none; }
+      92% { transform: skewX(-1deg); }
+      94% { transform: skewX(1deg); }
+    }
+    @keyframes glitch-1 {
+      0%,90%,100% { opacity: 0; }
+      91%,93% { opacity: .8; transform: translateX(-4px); }
+    }
+    @keyframes glitch-2 {
+      0%,90%,100% { opacity: 0; }
+      92%,94% { opacity: .8; transform: translateX(4px); }
+    }
+
+    /* ─── Counter ─── */
+    .counter-val {
+      font-family: 'Orbitron', monospace;
+      color: var(--neon-g);
+    }
+
+    /* ─── Card ─── */
+    .card {
+      background: var(--bg3);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: border-color .3s, transform .3s, box-shadow .3s;
+    }
+    .card:hover {
+      border-color: rgba(192,132,252,.3);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(192,132,252,.08);
+    }
+
+    /* ─── Social card ─── */
+    .social-card {
+      background: var(--bg3);
+      border-radius: 12px;
+      padding: 2rem;
+      border: 1px solid rgba(255,255,255,.06);
+      position: relative;
+      overflow: hidden;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .social-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 30%, rgba(192,132,252,.06) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .social-card:hover { transform: translateY(-6px); }
+    .social-card:hover::before { opacity: 1; }
+    .social-card.blue::before {
+      background: radial-gradient(circle at 30% 30%, rgba(244,114,182,.06) 0%, transparent 70%);
+    }
+
+    /* ─── Scan line ─── */
+    .scan-line {
+      position: absolute; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--neon-g), transparent);
+      animation: scan 3s ease-in-out infinite;
+      opacity: .4;
+    }
+    @keyframes scan {
+      0% { top: 0; }
+      100% { top: 100%; }
+    }
+
+    /* ─── Reveal animation ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ─── Badge ─── */
+    .badge {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .3rem .9rem;
+      border: 1px solid rgba(192,132,252,.4);
+      border-radius: 999px;
+      font-size: .8rem;
+      color: var(--neon-g);
+      background: rgba(192,132,252,.05);
+    }
+    .badge-dot {
+      width: 6px; height: 6px;
+      background: var(--neon-g);
+      border-radius: 50%;
+      animation: pulse-dot 1.5s infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { box-shadow: 0 0 0 0 rgba(192,132,252,.6); }
+      50% { box-shadow: 0 0 0 5px rgba(192,132,252,0); }
+    }
+
+    /* ─── Section divider ─── */
+    .sec-divider {
+      width: 60px; height: 2px;
+      background: linear-gradient(90deg, var(--neon-g), var(--neon-b));
+      margin: 0 auto 1.5rem;
+      border-radius: 2px;
+    }
+
+    /* ─── Mobile menu ─── */
+    #mobile-menu {
+      display: none;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1.5rem 1rem;
+      background: rgba(7,5,15,.95);
+      border-top: 1px solid rgba(192,132,252,.1);
+    }
+    #mobile-menu.open { display: flex; }
+
+    /* ─── Language toggle ─── */
+    .lang-btn {
+      font-family: 'Orbitron', monospace;
+      font-size: .7rem;
+      padding: .25rem .7rem;
+      border: 1px solid rgba(192,132,252,.4);
+      border-radius: 4px;
+      color: var(--neon-g);
+      background: transparent;
+      cursor: none;
+      transition: background .2s;
+    }
+    .lang-btn:hover { background: rgba(192,132,252,.1); }
+
+    /* ─── Tag ─── */
+    .tag {
+      font-size: .72rem;
+      padding: .15rem .6rem;
+      border-radius: 3px;
+      background: rgba(192,132,252,.1);
+      color: var(--neon-g);
+      border: 1px solid rgba(192,132,252,.2);
+    }
+    .tag.blue {
+      background: rgba(244,114,182,.1);
+      color: var(--neon-b);
+      border-color: rgba(244,114,182,.2);
+    }
+
+    /* ─── Orbitron numbers ─── */
+    .orb { font-family: 'Orbitron', monospace; }
+
+    /* ─── Footer glow line ─── */
+    .footer-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--neon-g), var(--neon-b), transparent);
+      margin-bottom: 2.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .desktop-nav { display: none !important; }
+      #hamburger { display: flex !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- ══════════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════════ -->
+<nav id="navbar">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+
+      <!-- Logo -->
+      <a href="#home" class="flex items-center gap-3" style="text-decoration:none; cursor:none;">
+        <div class="relative w-9 h-9 flex items-center justify-center border border-[#c084fc]/40 rounded" style="background:rgba(192,132,252,.05)">
+          <span class="orb text-xs font-black text-[#c084fc]" style="font-size:.75rem; line-height:1; text-align:center;">DA</span>
+          <div style="position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 12px rgba(192,132,252,.3) inset;"></div>
+        </div>
+        <div>
+          <div class="font-black text-white" style="font-family:'Orbitron',monospace; font-size:.9rem; letter-spacing:.1em;">DARK AGE</div>
+          <div style="font-size:.6rem; color:var(--neon-g); letter-spacing:.15em; font-family:'Tajawal',sans-serif; margin-top:-2px;" data-ar="فريق لصنع وقتل الملل" data-en="Make &amp; Kill Boredom">فريق لصنع وقتل الملل</div>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <div class="desktop-nav flex items-center gap-6" style="flex-direction:row-reverse;">
+        <a href="#home"     class="nav-link" data-ar="الرئيسية"   data-en="Home">الرئيسية</a>
+        <a href="#about"    class="nav-link" data-ar="عن الفريق"  data-en="About">عن الفريق</a>
+        <a href="#news"     class="nav-link" data-ar="الأخبار"    data-en="News">الأخبار</a>
+        <a href="https://www.instagram.com/dark_age" target="_blank" class="nav-link" data-ar="إنستغرام" data-en="Instagram">إنستغرام</a>
+        <a href="https://youtube.com/@darkage-i4f" target="_blank" class="nav-link" data-ar="يوتيوب" data-en="YouTube">يوتيوب</a>
+        <a href="#contact"  class="nav-link" data-ar="اتصل بنا"  data-en="Contact">اتصل بنا</a>
+        <button class="lang-btn" id="langToggle">EN</button>
+      </div>
+
+      <!-- Hamburger -->
+      <button id="hamburger" class="hidden items-center justify-center w-10 h-10 rounded border border-[#c084fc]/30 text-[#c084fc]" style="cursor:none; background:transparent;" onclick="toggleMenu()">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+          <rect y="3"  width="20" height="2" rx="1"/>
+          <rect y="9"  width="20" height="2" rx="1"/>
+          <rect y="15" width="20" height="2" rx="1"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <!-- Mobile menu -->
+  <div id="mobile-menu">
+    <a href="#home"     class="nav-link" data-ar="الرئيسية"   data-en="Home"      onclick="toggleMenu()">الرئيسية</a>
+    <a href="#about"    class="nav-link" data-ar="عن الفريق"  data-en="About"     onclick="toggleMenu()">عن الفريق</a>
+    <a href="#news"     class="nav-link" data-ar="الأخبار"    data-en="News"      onclick="toggleMenu()">الأخبار</a>
+    <a href="https://www.instagram.com/dark_age" target="_blank" class="nav-link" data-ar="إنستغرام" data-en="Instagram" onclick="toggleMenu()">إنستغرام</a>
+    <a href="https://youtube.com/@darkage-i4f" target="_blank" class="nav-link" data-ar="يوتيوب" data-en="YouTube" onclick="toggleMenu()">يوتيوب</a>
+    <a href="#contact"  class="nav-link" data-ar="اتصل بنا"  data-en="Contact"   onclick="toggleMenu()">اتصل بنا</a>
+    <button class="lang-btn w-max" id="langToggleMob">EN</button>
+  </div>
+</nav>
+
+
+<!-- ══════════════════════════════════════════
+     HERO
+══════════════════════════════════════════ -->
+<section id="home" class="relative min-h-screen flex flex-col justify-center items-center text-center overflow-hidden" style="padding-top:4rem;">
+
+  <canvas id="hero-canvas"></canvas>
+
+  <!-- Background glow blobs -->
+  <div style="position:absolute;top:20%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(168,85,247,.08) 0%,transparent 70%);pointer-events:none;"></div>
+  <div style="position:absolute;bottom:10%;right:10%;width:300px;height:300px;background:radial-gradient(circle,rgba(244,114,182,.06) 0%,transparent 70%);pointer-events:none;"></div>
+
+  <!-- Scan line -->
+  <div class="scan-line"></div>
+
+  <!-- Grid overlay -->
+  <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(192,132,252,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(192,132,252,.04) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;"></div>
+
+  <div class="relative z-10 max-w-4xl mx-auto px-4">
+
+    <!-- Badge -->
+    <div class="flex justify-center mb-6" style="animation:fadeInDown .8s .2s both;">
+      <div class="badge">
+        <div class="badge-dot"></div>
+        <span data-ar="نحن هنا الآن — الانطلاقة الرسمية" data-en="We're live — Official Launch">نحن هنا الآن — الانطلاقة الرسمية</span>
+      </div>
+    </div>
+
+    <!-- Main headline -->
+    <div style="animation:fadeInUp .9s .3s both;">
+      <div class="text-6xl mb-2" style="font-size:clamp(2.5rem,8vw,5rem); line-height:1.1;">
+        <span style="font-size:2.5rem;">🚀</span>
+      </div>
+      <h1 class="font-black glitch glow-g mb-4"
+          data-text="تم افتتاح حساباتنا الرسمية"
+          style="font-family:'Cairo',sans-serif; font-size:clamp(2rem,6vw,4rem); line-height:1.2; color:white;">
+        تم افتتاح حساباتنا الرسمية
+      </h1>
+    </div>
+
+    <!-- Sub headline -->
+    <p class="mb-8 leading-relaxed" data-ar="تم افتتاح قناتنا على الإنستغرام لنشر آخر الأخبار والتواصل معكم، بالإضافة إلى قناتنا على اليوتيوب لنشر المحتوى والإعلانات التشويقية 🔥" data-en="We've launched our Instagram for the latest news and direct engagement — plus our YouTube channel for content drops and announcements 🔥"
+         style="font-size:clamp(1rem,2.5vw,1.2rem); color:#ccc; max-width:680px; margin:0 auto 2rem; animation:fadeInUp .9s .5s both;">
+      تم افتتاح قناتنا على الإنستغرام لنشر آخر الأخبار والتواصل معكم، بالإضافة إلى قناتنا على اليوتيوب لنشر المحتوى والإعلانات التشويقية 🔥
+    </p>
+
+    <!-- Slogan -->
+    <p class="orb mb-10" style="font-size:.85rem; letter-spacing:.2em; color:var(--neon-g); opacity:.8; animation:fadeInUp .9s .6s both;"
+       data-ar="فريق لصنع وقتل الملل" data-en="A TEAM TO MAKE AND KILL BOREDOM">
+      فريق لصنع وقتل الملل
+    </p>
+
+    <!-- CTA Buttons -->
+    <div class="flex flex-wrap justify-center gap-4" style="animation:fadeInUp .9s .7s both;">
+      <a href="https://www.instagram.com/dark_age" target="_blank" class="btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/>
+        </svg>
+        <span data-ar="زوروا إنستغرامنا" data-en="Visit Instagram">زوروا إنستغرامنا</span>
+      </a>
+      <a href="https://youtube.com/@darkage-i4f" target="_blank" class="btn-secondary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M23 7s-.3-2-1.2-2.8c-1.1-1.2-2.4-1.2-3-1.3C16.2 2.8 12 2.8 12 2.8s-4.2 0-6.8.2c-.6.1-1.9.1-3 1.3C1.3 5 1 7 1 7S.7 9.2.7 11.5v2.1C.7 16 1 18 1 18s.3 2 1.2 2.8c1.1 1.2 2.6 1.1 3.3 1.2C7.8 22.2 12 22.2 12 22.2s4.2 0 6.8-.2c.6-.1 1.9-.1 3-1.3.9-.8 1.2-2.8 1.2-2.8s.3-2.2.3-4.4v-2.1C23.3 9.2 23 7 23 7zM9.7 15.5V8l8 3.8-8 3.7z"/>
+        </svg>
+        <span data-ar="شاهدوا قناتنا على يوتيوب" data-en="Watch on YouTube">شاهدوا قناتنا على يوتيوب</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Bottom hero line -->
+  <div class="hero-line" style="position:absolute;bottom:0;"></div>
+
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     STATS BAR
+══════════════════════════════════════════ -->
+<section style="background:var(--bg3); border-top:1px solid rgba(0,255,157,.08); border-bottom:1px solid rgba(0,255,157,.08); padding:1.5rem 0;">
+  <div class="max-w-5xl mx-auto px-4 grid grid-cols-2 md:grid-cols-3 gap-6 text-center">
+    <div class="reveal">
+      <div class="counter-val text-3xl font-black orb">DA</div>
+      <div style="font-size:.8rem; color:var(--muted); margin-top:.25rem;" data-ar="فريق Dark Age" data-en="Dark Age Team">فريق Dark Age</div>
+    </div>
+    <div class="reveal" style="transition-delay:.3s">
+      <div class="counter-val text-3xl font-black orb">∞</div>
+      <div style="font-size:.8rem; color:var(--muted); margin-top:.25rem;" data-ar="محتوى قادم" data-en="Content Coming">محتوى قادم</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     ABOUT
+══════════════════════════════════════════ -->
+<section id="about" style="padding:6rem 0;">
+  <div class="max-w-6xl mx-auto px-4">
+
+    <div class="text-center mb-16 reveal">
+      <div class="sec-divider"></div>
+      <h2 class="font-black mb-3" style="font-family:'Cairo',sans-serif; font-size:clamp(1.8rem,4vw,2.8rem);"
+          data-ar="من نحن؟" data-en="Who Are We?">من نحن؟</h2>
+      <p style="color:var(--muted); font-size:.9rem;" data-ar="اعرف أكثر عن فريق Dark Age" data-en="Learn more about Dark Age team">اعرف أكثر عن فريق Dark Age</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+
+      <!-- Text -->
+      <div class="reveal" style="transition-delay:.1s">
+        <div class="badge mb-6 w-max">
+          <span class="orb" style="font-size:.7rem;" data-ar="فريق Dark Age" data-en="Dark Age Team">فريق Dark Age</span>
+        </div>
+        <h3 class="font-black mb-4" style="font-family:'Cairo',sans-serif; font-size:1.6rem; color:white;"
+            data-ar="نصنع المتعة ونقتل الملل" data-en="We Create Entertainment & Kill Boredom">
+          نصنع المتعة ونقتل الملل
+        </h3>
+        <p class="leading-loose mb-6" style="color:#bbb; line-height:2;"
+           data-ar="فريق Dark Age.. نصنع المتعة ونقتل الملل بأقوى المحتوى والأخبار الحصرية. نحن لسنا مجرد فريق — نحن حركة. نقدم لكم المحتوى الذي لا تجدونه في أي مكان آخر، بأسرع وقت وأعلى جودة."
+           data-en="Dark Age — we craft entertainment and kill boredom with the best content and exclusive news. We're not just a team — we're a movement. We bring you content you won't find anywhere else, faster and higher quality.">
+          فريق Dark Age.. نصنع المتعة ونقتل الملل بأقوى المحتوى والأخبار الحصرية. نحن لسنا مجرد فريق — نحن حركة. نقدم لكم المحتوى الذي لا تجدونه في أي مكان آخر، بأسرع وقت وأعلى جودة.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <span class="tag" data-ar="🔥 محتوى حصري" data-en="🔥 Exclusive Content">🔥 محتوى حصري</span>
+          <span class="tag blue" data-ar="📰 أخبار لحظية" data-en="📰 Live News">📰 أخبار لحظية</span>
+          <span class="tag" data-ar="🎬 إعلانات تشويقية" data-en="🎬 Teasers">🎬 إعلانات تشويقية</span>
+          <span class="tag blue" data-ar="💥 متعة لا تنتهي" data-en="💥 Endless Fun">💥 متعة لا تنتهي</span>
+        </div>
+      </div>
+
+      <!-- Visual card -->
+      <div class="reveal" style="transition-delay:.2s">
+        <div class="relative rounded-xl overflow-hidden" style="border:1px solid rgba(192,132,252,.15); background:var(--bg3); padding:2rem;">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--neon-g),var(--neon-b));"></div>
+          <div class="text-center mb-4">
+            <div class="orb font-black" style="font-size:3rem; background:linear-gradient(135deg,var(--neon-g),var(--neon-b)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; letter-spacing:.1em;">DA</div>
+            <div style="font-size:1rem; font-weight:700; color:var(--neon-g); line-height:1.6; font-family:'Cairo',sans-serif;" data-ar="نصنع المتعة" data-en="We Create Fun">نصنع المتعة</div>
+            <div style="font-size:.85rem; color:#888; font-family:'Cairo',sans-serif;" data-ar="ونقتل الملل" data-en="& Kill Boredom">ونقتل الملل</div>
+          </div>
+          <div style="border-top:1px solid rgba(255,255,255,.06); padding-top:1.5rem; margin-top:1rem;">
+            <div class="flex justify-between items-center mb-3">
+              <span style="font-size:.85rem; color:var(--muted);" data-ar="المنصة الأولى" data-en="Platform 1">المنصة الأولى</span>
+              <span class="tag">Instagram</span>
+            </div>
+            <div class="flex justify-between items-center mb-3">
+              <span style="font-size:.85rem; color:var(--muted);" data-ar="المنصة الثانية" data-en="Platform 2">المنصة الثانية</span>
+              <span class="tag blue">YouTube</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span style="font-size:.85rem; color:var(--muted);" data-ar="الحالة" data-en="Status">الحالة</span>
+              <div class="badge" style="padding:.2rem .7rem;">
+                <div class="badge-dot"></div>
+                <span style="font-size:.7rem;" data-ar="نشط" data-en="Active">نشط</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     SOCIAL PROOF
+══════════════════════════════════════════ -->
+<section style="padding:5rem 0; background:var(--bg2);">
+  <div class="max-w-5xl mx-auto px-4">
+
+    <div class="text-center mb-12 reveal">
+      <div class="sec-divider"></div>
+      <h2 class="font-black mb-3" style="font-family:'Cairo',sans-serif; font-size:clamp(1.6rem,4vw,2.5rem);"
+          data-ar="تابعونا على" data-en="Follow Us On">تابعونا على</h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+
+      <!-- Instagram -->
+      <a href="https://www.instagram.com/dark_age" target="_blank" class="social-card reveal" style="text-decoration:none; cursor:none; transition-delay:.1s;">
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);"></div>
+        <div class="flex items-start gap-4">
+          <div class="flex-shrink-0 w-14 h-14 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366);">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+              <circle cx="12" cy="12" r="4" fill="none" stroke="#cc2366" stroke-width="2"/>
+              <circle cx="17.5" cy="6.5" r="1.5" fill="#cc2366"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-white text-lg mb-1" style="font-family:'Cairo',sans-serif;">@dark_age</div>
+            <div style="font-size:.85rem; color:#aaa; margin-bottom:.75rem;" data-ar="آخر الأخبار والمحتوى الحصري" data-en="Latest news and exclusive content">آخر الأخبار والمحتوى الحصري</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 mt-4" style="color:#e1306c; font-size:.85rem; font-weight:600;">
+          <span data-ar="زيارة الحساب" data-en="Visit Profile">زيارة الحساب</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </a>
+
+      <!-- YouTube -->
+      <a href="https://youtube.com/@darkage-i4f" target="_blank" class="social-card blue reveal" style="text-decoration:none; cursor:none; transition-delay:.2s;">
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#ff0000;"></div>
+        <div class="flex items-start gap-4">
+          <div class="flex-shrink-0 w-14 h-14 rounded-xl flex items-center justify-center" style="background:#ff0000;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
+              <path d="M23 7s-.3-2-1.2-2.8c-1.1-1.2-2.4-1.2-3-1.3C16.2 2.8 12 2.8 12 2.8s-4.2 0-6.8.2c-.6.1-1.9.1-3 1.3C1.3 5 1 7 1 7S.7 9.2.7 11.5v2.1C.7 16 1 18 1 18s.3 2 1.2 2.8c1.1 1.2 2.6 1.1 3.3 1.2C7.8 22.2 12 22.2 12 22.2s4.2 0 6.8-.2c.6-.1 1.9-.1 3-1.3.9-.8 1.2-2.8 1.2-2.8s.3-2.2.3-4.4v-2.1C23.3 9.2 23 7 23 7zM9.7 15.5V8l8 3.8-8 3.7z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-white text-lg mb-1" style="font-family:'Cairo',sans-serif;">@darkage-i4f</div>
+            <div style="font-size:.85rem; color:#aaa; margin-bottom:.75rem;" data-ar="محتوى تشويقي وإعلانات حصرية" data-en="Exciting content and exclusive announcements">محتوى تشويقي وإعلانات حصرية</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 mt-4" style="color:#ff0000; font-size:.85rem; font-weight:600;">
+          <span data-ar="زيارة القناة" data-en="Visit Channel">زيارة القناة</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     LATEST NEWS / CONTENT
+══════════════════════════════════════════ -->
+<section id="news" style="padding:6rem 0;">
+  <div class="max-w-6xl mx-auto px-4">
+
+    <div class="text-center mb-12 reveal">
+      <div class="sec-divider"></div>
+      <h2 class="font-black mb-3" style="font-family:'Cairo',sans-serif; font-size:clamp(1.6rem,4vw,2.5rem);"
+          data-ar="أحدث المحتوى" data-en="Latest Content">أحدث المحتوى</h2>
+      <p style="color:var(--muted); font-size:.9rem;" data-ar="ابقَ على اطلاع دائم بأحدث ما ننشره" data-en="Stay updated with the freshest content we publish">ابقَ على اطلاع دائم بأحدث ما ننشره</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-2 gap-6">
+
+      <!-- Card 1 -->
+      <div class="card reveal" style="transition-delay:.1s;">
+        <div style="height:180px; background:linear-gradient(135deg,#0f1a14,#0a2a1a); position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+          <span style="font-size:4rem;">🔥</span>
+          <div style="position:absolute;top:.75rem;right:.75rem;" class="badge">
+            <div class="badge-dot"></div>
+            <span style="font-size:.7rem;" data-ar="جديد" data-en="New">جديد</span>
+          </div>
+          <div style="position:absolute;bottom:.75rem;left:.75rem;" class="tag" data-ar="ترفيه" data-en="Entertainment">ترفيه</div>
+        </div>
+        <div style="padding:1.25rem;">
+          <div style="font-size:.75rem; color:var(--muted); margin-bottom:.5rem; font-family:'Orbitron',monospace;" data-ar="٢٠٢٦/٠٤/٠٨" data-en="08/04/2026">٢٠٢٦/٠٤/٠٨</div>
+          <h3 class="font-bold mb-2" style="font-family:'Cairo',sans-serif; font-size:1.05rem; color:white;" data-ar="محتوى جديد قادم قريباً 🎉" data-en="New Content Coming Soon 🎉">محتوى جديد قادم قريباً 🎉</h3>
+          <p style="font-size:.85rem; color:#888; line-height:1.8;" data-ar="الفريق يعمل على محتوى حصري لن تجده في مكان آخر — ترقبوا." data-en="The team is crafting exclusive content you won't find anywhere else — stay tuned.">الفريق يعمل على محتوى حصري لن تجده في مكان آخر — ترقبوا.</p>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="card reveal" style="transition-delay:.2s;">
+        <div style="height:180px; background:linear-gradient(135deg,#0a1a2a,#0a0f2a); position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+          <span style="font-size:4rem;">⚡</span>
+          <div style="position:absolute;top:.75rem;right:.75rem;" class="tag blue" data-ar="خبر عاجل" data-en="Breaking">خبر عاجل</div>
+        </div>
+        <div style="padding:1.25rem;">
+          <div style="font-size:.75rem; color:var(--muted); margin-bottom:.5rem; font-family:'Orbitron',monospace;" data-ar="٢٠٢٦/٠٤/٠٧" data-en="07/04/2026">٢٠٢٦/٠٤/٠٧</div>
+          <h3 class="font-bold mb-2" style="font-family:'Cairo',sans-serif; font-size:1.05rem; color:white;" data-ar="إعلان تشويقي قادم قريباً 🎬" data-en="Teaser Announcement Coming Soon 🎬">إعلان تشويقي قادم قريباً 🎬</h3>
+          <p style="font-size:.85rem; color:#888; line-height:1.8;" data-ar="الفريق يعمل على شيء ضخم — ترقبوا الإعلان الرسمي قريباً." data-en="The team is cooking something big — stay tuned for the official announcement.">الفريق يعمل على شيء ضخم — ترقبوا الإعلان الرسمي قريباً.</p>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card reveal" style="transition-delay:.3s;">
+        <div style="height:180px; background:linear-gradient(135deg,#1a0a0a,#2a0a0f); position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+          <span style="font-size:4rem;">🎯</span>
+          <div style="position:absolute;top:.75rem;right:.75rem;" class="tag" data-ar="حصري" data-en="Exclusive">حصري</div>
+        </div>
+        <div style="padding:1.25rem;">
+          <div style="font-size:.75rem; color:var(--muted); margin-bottom:.5rem; font-family:'Orbitron',monospace;" data-ar="٢٠٢٦/٠٤/٠٦" data-en="06/04/2026">٢٠٢٦/٠٤/٠٦</div>
+          <h3 class="font-bold mb-2" style="font-family:'Cairo',sans-serif; font-size:1.05rem; color:white;" data-ar="الفريق يدخل الساحة بقوة 💪" data-en="Team Enters the Scene Strong 💪">الفريق يدخل الساحة بقوة 💪</h3>
+          <p style="font-size:.85rem; color:#888; line-height:1.8;" data-ar="Dark Age يحضر لمفاجآت كبيرة — تابعونا على منصاتنا الرسمية." data-en="Dark Age is preparing big surprises — follow us on our official platforms.">Dark Age يحضر لمفاجآت كبيرة — تابعونا على منصاتنا الرسمية.</p>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="card reveal" style="transition-delay:.4s;">
+        <div style="height:180px; background:linear-gradient(135deg,#0a1a10,#1a2a0a); position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+          <span style="font-size:4rem;">🌙</span>
+          <div style="position:absolute;top:.75rem;right:.75rem;" class="tag" data-ar="قريباً" data-en="Soon">قريباً</div>
+        </div>
+        <div style="padding:1.25rem;">
+          <div style="font-size:.75rem; color:var(--muted); margin-bottom:.5rem; font-family:'Orbitron',monospace;" data-ar="٢٠٢٦/٠٤/٠٥" data-en="05/04/2026">٢٠٢٦/٠٤/٠٥</div>
+          <h3 class="font-bold mb-2" style="font-family:'Cairo',sans-serif; font-size:1.05rem; color:white;" data-ar="مشاريع ضخمة تنتظرك" data-en="Big Projects Await You">مشاريع ضخمة تنتظرك</h3>
+          <p style="font-size:.85rem; color:#888; line-height:1.8;" data-ar="الفريق يعمل في الخفاء — التفاصيل ستُكشف قريباً على قنواتنا." data-en="Team working behind the scenes — details will drop soon on our channels.">الفريق يعمل في الخفاء — التفاصيل ستُكشف قريباً على قنواتنا.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     CONTACT / CTA
+══════════════════════════════════════════ -->
+<section id="contact" style="padding:6rem 0; background:var(--bg2);">
+  <div class="max-w-3xl mx-auto px-4 text-center reveal">
+
+    <div class="sec-divider"></div>
+    <h2 class="font-black mb-4" style="font-family:'Cairo',sans-serif; font-size:clamp(1.6rem,4vw,2.5rem);"
+        data-ar="انضم إلى الحركة" data-en="Join the Movement">انضم إلى الحركة</h2>
+    <p class="mb-8 leading-loose" style="color:#bbb; font-size:1rem; line-height:2;"
+       data-ar="تابعونا على منصاتنا الرسمية وكونوا أول من يحصل على أحدث المحتوى والأخبار الحصرية من فريق Dark Age."
+       data-en="Follow us on our official platforms and be the first to get the latest content and exclusive news from Dark Age.">
+      تابعونا على منصاتنا الرسمية وكونوا أول من يحصل على أحدث المحتوى والأخبار الحصرية من فريق Dark Age.
+    </p>
+
+    <div class="flex flex-wrap justify-center gap-4">
+      <a href="https://www.instagram.com/dark_age" target="_blank" class="btn-primary" style="font-size:1rem; padding:.8rem 2rem;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/>
+        </svg>
+        <span data-ar="إنستغرام" data-en="Instagram">إنستغرام</span>
+      </a>
+      <a href="https://youtube.com/@darkage-i4f" target="_blank" class="btn-secondary" style="font-size:1rem; padding:.8rem 2rem;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M23 7s-.3-2-1.2-2.8c-1.1-1.2-2.4-1.2-3-1.3C16.2 2.8 12 2.8 12 2.8s-4.2 0-6.8.2c-.6.1-1.9.1-3 1.3C1.3 5 1 7 1 7S.7 9.2.7 11.5v2.1C.7 16 1 18 1 18s.3 2 1.2 2.8c1.1 1.2 2.6 1.1 3.3 1.2C7.8 22.2 12 22.2 12 22.2s4.2 0 6.8-.2c.6-.1 1.9-.1 3-1.3.9-.8 1.2-2.8 1.2-2.8s.3-2.2.3-4.4v-2.1C23.3 9.2 23 7 23 7zM9.7 15.5V8l8 3.8-8 3.7z"/>
+        </svg>
+        <span data-ar="يوتيوب" data-en="YouTube">يوتيوب</span>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════ -->
+<footer style="padding:3rem 0 2rem; background:var(--bg);">
+  <div class="max-w-6xl mx-auto px-4">
+
+    <div class="footer-line"></div>
+
+    <div class="grid md:grid-cols-3 gap-8 mb-8">
+
+      <!-- Brand -->
+      <div>
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-9 h-9 flex items-center justify-center border border-[#c084fc]/40 rounded" style="background:rgba(192,132,252,.05);">
+            <span class="orb" style="font-size:.75rem; line-height:1; text-align:center; color:var(--neon-g);">DA</span>
+          </div>
+          <div>
+            <div class="orb font-black text-white" style="font-size:.85rem; letter-spacing:.1em;">DARK AGE</div>
+            <div style="font-size:.65rem; color:var(--neon-g); font-family:'Tajawal',sans-serif;">فريق لصنع وقتل الملل</div>
+          </div>
+        </div>
+        <p style="font-size:.85rem; color:#666; line-height:1.8;" data-ar="فريق لصنع وقتل الملل" data-en="A team to make and kill boredom">فريق لصنع وقتل الملل</p>
+      </div>
+
+      <!-- Links -->
+      <div>
+        <div class="font-bold mb-4" style="color:var(--neon-g); font-size:.85rem; letter-spacing:.1em; font-family:'Orbitron',monospace;" data-ar="روابط سريعة" data-en="Quick Links">روابط سريعة</div>
+        <div class="flex flex-col gap-2">
+          <a href="#home"    class="nav-link" style="font-size:.85rem;" data-ar="الرئيسية"  data-en="Home">الرئيسية</a>
+          <a href="#about"   class="nav-link" style="font-size:.85rem;" data-ar="عن الفريق" data-en="About">عن الفريق</a>
+          <a href="#contact" class="nav-link" style="font-size:.85rem;" data-ar="اتصل بنا"  data-en="Contact">اتصل بنا</a>
+        </div>
+      </div>
+
+      <!-- Social -->
+      <div>
+        <div class="font-bold mb-4" style="color:var(--neon-b); font-size:.85rem; letter-spacing:.1em; font-family:'Orbitron',monospace;" data-ar="تواصل معنا" data-en="Social">تواصل معنا</div>
+        <div class="flex flex-col gap-3">
+          <a href="https://www.instagram.com/dark_age" target="_blank" class="flex items-center gap-2 group" style="text-decoration:none; cursor:none;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+              <circle cx="12" cy="12" r="4"/>
+            </svg>
+            <span style="font-size:.85rem; color:#888; transition:color .2s;" class="group-hover:text-white">@dark_age</span>
+          </a>
+          <a href="https://youtube.com/@darkage-i4f" target="_blank" class="flex items-center gap-2 group" style="text-decoration:none; cursor:none;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#ff0000">
+              <path d="M23 7s-.3-2-1.2-2.8c-1.1-1.2-2.4-1.2-3-1.3C16.2 2.8 12 2.8 12 2.8s-4.2 0-6.8.2c-.6.1-1.9.1-3 1.3C1.3 5 1 7 1 7S.7 9.2.7 11.5v2.1C.7 16 1 18 1 18s.3 2 1.2 2.8c1.1 1.2 2.6 1.1 3.3 1.2C7.8 22.2 12 22.2 12 22.2s4.2 0 6.8-.2c.6-.1 1.9-.1 3-1.3.9-.8 1.2-2.8 1.2-2.8s.3-2.2.3-4.4v-2.1C23.3 9.2 23 7 23 7zM9.7 15.5V8l8 3.8-8 3.7z"/>
+            </svg>
+            <span style="font-size:.85rem; color:#888; transition:color .2s;" class="group-hover:text-white">@darkage-i4f</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="border-top:1px solid rgba(255,255,255,.06); padding-top:1.5rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem;">
+      <p style="font-size:.8rem; color:var(--muted);" data-ar="© 2026 Dark Age — جميع الحقوق محفوظة" data-en="© 2026 Dark Age — All rights reserved">© 2026 Dark Age — جميع الحقوق محفوظة</p>
+      <p class="orb" style="font-size:.7rem; color:rgba(0,255,157,.4); letter-spacing:.15em;">DARK AGE</p>
+    </div>
+
+  </div>
+</footer>
+
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+/* ─── Cursor ─── */
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+  rx += (mx - rx) * .12; ry += (my - ry) * .12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a,button,.card,.social-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { cur.style.width='20px'; cur.style.height='20px'; ring.style.width='50px'; ring.style.height='50px'; });
+  el.addEventListener('mouseleave', () => { cur.style.width='12px'; cur.style.height='12px'; ring.style.width='32px'; ring.style.height='32px'; });
+});
+
+/* ─── Particle canvas ─── */
+const canvas = document.getElementById('hero-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resize() { canvas.width = canvas.parentElement.offsetWidth; canvas.height = canvas.parentElement.offsetHeight; }
+resize(); window.addEventListener('resize', resize);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.vx = (Math.random() - .5) * .4;
+    this.vy = (Math.random() - .5) * .4;
+    this.r = Math.random() * 1.5 + .5;
+    this.alpha = Math.random() * .5 + .1;
+    this.color = Math.random() > .5 ? '0,255,157' : '0,212,255';
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${this.color},${this.alpha})`;
+    ctx.fill();
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+  }
+}
+
+for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+function drawLines() {
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 100) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(0,255,157,${.06 * (1 - dist/100)})`;
+        ctx.lineWidth = .5;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  drawLines();
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ─── Navbar scroll ─── */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+/* ─── Mobile menu ─── */
+function toggleMenu() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+
+/* ─── Language toggle ─── */
+let isAr = true;
+function setLang(ar) {
+  isAr = ar;
+  document.documentElement.dir = ar ? 'rtl' : 'ltr';
+  document.documentElement.lang = ar ? 'ar' : 'en';
+  document.querySelectorAll('[data-ar]').forEach(el => {
+    el.textContent = ar ? el.getAttribute('data-ar') : el.getAttribute('data-en');
+  });
+  document.querySelectorAll('#langToggle, #langToggleMob').forEach(btn => {
+    btn.textContent = ar ? 'EN' : 'AR';
+  });
+}
+document.getElementById('langToggle').addEventListener('click', () => setLang(!isAr));
+document.getElementById('langToggleMob').addEventListener('click', () => setLang(!isAr));
+
+/* ─── Scroll reveal ─── */
+const revealEls = document.querySelectorAll('.reveal');
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: .15 });
+revealEls.forEach(el => revealObs.observe(el));
+
+/* ─── Counter animation ─── */
+function animateCounter(el, target, suffix='') {
+  let start = 0;
+  const dur = 1500;
+  const step = timestamp => {
+    if (!start) start = timestamp;
+    const prog = Math.min((timestamp - start) / dur, 1);
+    el.textContent = Math.floor(prog * target) + suffix;
+    if (prog < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const counterEls = document.querySelectorAll('.counter-val[data-target]');
+const counterObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const t = parseInt(e.target.getAttribute('data-target'));
+      animateCounter(e.target, t);
+      counterObs.unobserve(e.target);
+    }
+  });
+}, { threshold: .5 });
+counterEls.forEach(el => counterObs.observe(el));
+
+/* ─── Fade keyframes ─── */
+const style = document.createElement('style');
+style.textContent = `
+@keyframes fadeInDown {
+  from { opacity:0; transform:translateY(-20px); }
+  to   { opacity:1; transform:none; }
+}
+@keyframes fadeInUp {
+  from { opacity:0; transform:translateY(25px); }
+  to   { opacity:1; transform:none; }
+}
+`;
+document.head.appendChild(style);
+</script>
+
+</body>
+</html>
