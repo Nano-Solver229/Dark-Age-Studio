@@ -25,9 +25,11 @@
     html { scroll-behavior: smooth; }
 
     body {
-      background: var(--bg);
-      background-image: radial-gradient(ellipse at 20% 20%, rgba(168,85,247,.07) 0%, transparent 50%),
-                        radial-gradient(ellipse at 80% 80%, rgba(244,114,182,.05) 0%, transparent 50%);
+      background: #02010a;
+      background-image:
+        radial-gradient(ellipse at 15% 25%, rgba(88,28,135,.45) 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 70%, rgba(30,10,80,.5) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(10,5,30,.8) 0%, transparent 80%);
       color: var(--text);
       font-family: 'Tajawal', sans-serif;
       overflow-x: hidden;
@@ -61,12 +63,30 @@
       opacity: .6;
     }
 
+    /* ─── Space canvas ─── */
+    #space-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ─── Nebula blobs ─── */
+    .nebula {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(80px);
+      z-index: 0;
+    }
+
+
     /* ─── Noise overlay ─── */
     body::before {
       content: '';
       position: fixed; inset: 0;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-      opacity: .025;
+      opacity: .018;
       pointer-events: none;
       z-index: 1;
     }
@@ -207,11 +227,12 @@
 
     /* ─── Card ─── */
     .card {
-      background: var(--bg3);
+      background: rgba(17,13,31,.8);
       border: 1px solid rgba(255,255,255,.06);
       border-radius: 8px;
       overflow: hidden;
       transition: border-color .3s, transform .3s, box-shadow .3s;
+      backdrop-filter: blur(4px);
     }
     .card:hover {
       border-color: rgba(192,132,252,.3);
@@ -221,13 +242,14 @@
 
     /* ─── Social card ─── */
     .social-card {
-      background: var(--bg3);
+      background: rgba(17,13,31,.75);
       border-radius: 12px;
       padding: 2rem;
       border: 1px solid rgba(255,255,255,.06);
       position: relative;
       overflow: hidden;
       transition: transform .3s, box-shadow .3s;
+      backdrop-filter: blur(6px);
     }
     .social-card::before {
       content: '';
@@ -357,6 +379,12 @@
 <div id="cursor"></div>
 <div id="cursor-ring"></div>
 
+<!-- Space background -->
+<canvas id="space-canvas"></canvas>
+<div class="nebula" style="width:700px;height:700px;top:-150px;left:-100px;background:radial-gradient(circle,rgba(120,40,200,.18) 0%,transparent 70%);"></div>
+<div class="nebula" style="width:500px;height:500px;top:30%;right:-80px;background:radial-gradient(circle,rgba(200,50,150,.12) 0%,transparent 70%);"></div>
+<div class="nebula" style="width:600px;height:600px;bottom:10%;left:20%;background:radial-gradient(circle,rgba(60,20,160,.15) 0%,transparent 70%);"></div>
+
 <!-- ══════════════════════════════════════════
      NAVBAR
 ══════════════════════════════════════════ -->
@@ -418,8 +446,9 @@
   <canvas id="hero-canvas"></canvas>
 
   <!-- Background glow blobs -->
-  <div style="position:absolute;top:20%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(168,85,247,.08) 0%,transparent 70%);pointer-events:none;"></div>
-  <div style="position:absolute;bottom:10%;right:10%;width:300px;height:300px;background:radial-gradient(circle,rgba(244,114,182,.06) 0%,transparent 70%);pointer-events:none;"></div>
+  <div style="position:absolute;top:20%;left:50%;transform:translate(-50%,-50%);width:800px;height:800px;background:radial-gradient(circle,rgba(120,40,200,.1) 0%,transparent 65%);pointer-events:none;"></div>
+  <div style="position:absolute;bottom:10%;right:5%;width:400px;height:400px;background:radial-gradient(circle,rgba(200,50,150,.07) 0%,transparent 70%);pointer-events:none;"></div>
+  <div style="position:absolute;top:60%;left:5%;width:350px;height:350px;background:radial-gradient(circle,rgba(60,130,255,.06) 0%,transparent 70%);pointer-events:none;"></div>
 
   <!-- Scan line -->
   <div class="scan-line"></div>
@@ -489,7 +518,7 @@
 <!-- ══════════════════════════════════════════
      STATS BAR
 ══════════════════════════════════════════ -->
-<section style="background:var(--bg3); border-top:1px solid rgba(0,255,157,.08); border-bottom:1px solid rgba(0,255,157,.08); padding:1.5rem 0;">
+<section style="background:rgba(12,8,24,.75); border-top:1px solid rgba(192,132,252,.08); border-bottom:1px solid rgba(192,132,252,.08); padding:1.5rem 0; backdrop-filter:blur(2px);">
   <div class="max-w-5xl mx-auto px-4 grid grid-cols-2 md:grid-cols-3 gap-6 text-center">
     <div class="reveal">
       <div class="counter-val text-3xl font-black orb">DA</div>
@@ -577,7 +606,7 @@
 <!-- ══════════════════════════════════════════
      SOCIAL PROOF
 ══════════════════════════════════════════ -->
-<section style="padding:5rem 0; background:var(--bg2);">
+<section style="padding:5rem 0; background:rgba(8,5,20,.6); backdrop-filter:blur(2px);">
   <div class="max-w-5xl mx-auto px-4">
 
     <div class="text-center mb-12 reveal">
@@ -714,7 +743,7 @@
 <!-- ══════════════════════════════════════════
      CONTACT / CTA
 ══════════════════════════════════════════ -->
-<section id="contact" style="padding:6rem 0; background:var(--bg2);">
+<section id="contact" style="padding:6rem 0; background:rgba(8,5,20,.6); backdrop-filter:blur(2px);">
   <div class="max-w-3xl mx-auto px-4 text-center reveal">
 
     <div class="sec-divider"></div>
@@ -750,7 +779,7 @@
 <!-- ══════════════════════════════════════════
      FOOTER
 ══════════════════════════════════════════ -->
-<footer style="padding:3rem 0 2rem; background:var(--bg);">
+<footer style="padding:3rem 0 2rem; background:rgba(5,3,15,.7); backdrop-filter:blur(4px);">
   <div class="max-w-6xl mx-auto px-4">
 
     <div class="footer-line"></div>
@@ -833,7 +862,102 @@ document.querySelectorAll('a,button,.card,.social-card').forEach(el => {
   el.addEventListener('mouseleave', () => { cur.style.width='12px'; cur.style.height='12px'; ring.style.width='32px'; ring.style.height='32px'; });
 });
 
-/* ─── Particle canvas ─── */
+/* ─── Space starfield canvas ─── */
+const spaceCanvas = document.getElementById('space-canvas');
+const sctx = spaceCanvas.getContext('2d');
+
+function resizeSpace() {
+  spaceCanvas.width = window.innerWidth;
+  spaceCanvas.height = window.innerHeight;
+}
+resizeSpace();
+window.addEventListener('resize', resizeSpace);
+
+// Stars
+const stars = [];
+const STAR_COUNT = 320;
+for (let i = 0; i < STAR_COUNT; i++) {
+  stars.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 1.6 + 0.2,
+    alpha: Math.random() * 0.7 + 0.2,
+    twinkleSpeed: Math.random() * 0.015 + 0.004,
+    twinkleOffset: Math.random() * Math.PI * 2,
+    color: (() => {
+      const c = Math.random();
+      if (c < 0.5) return '255,255,255';
+      if (c < 0.7) return '200,180,255';
+      if (c < 0.85) return '180,210,255';
+      return '255,200,180';
+    })()
+  });
+}
+
+// Shooting stars
+const shootingStars = [];
+function spawnShootingStar() {
+  shootingStars.push({
+    x: Math.random() * spaceCanvas.width * 1.5,
+    y: Math.random() * spaceCanvas.height * 0.5,
+    len: Math.random() * 120 + 60,
+    speed: Math.random() * 6 + 4,
+    alpha: 1,
+    angle: Math.PI / 4 + (Math.random() - 0.5) * 0.3
+  });
+}
+setInterval(spawnShootingStar, 2800);
+
+let frame = 0;
+function animateSpace() {
+  sctx.clearRect(0, 0, spaceCanvas.width, spaceCanvas.height);
+  frame++;
+
+  // Draw stars
+  stars.forEach(s => {
+    const twinkle = Math.sin(frame * s.twinkleSpeed + s.twinkleOffset) * 0.35 + 0.65;
+    sctx.beginPath();
+    sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    sctx.fillStyle = `rgba(${s.color},${s.alpha * twinkle})`;
+    sctx.fill();
+    // glow on bigger stars
+    if (s.r > 1.2) {
+      sctx.beginPath();
+      sctx.arc(s.x, s.y, s.r * 2.5, 0, Math.PI * 2);
+      const g = sctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 2.5);
+      g.addColorStop(0, `rgba(${s.color},${0.12 * twinkle})`);
+      g.addColorStop(1, 'transparent');
+      sctx.fillStyle = g;
+      sctx.fill();
+    }
+  });
+
+  // Draw shooting stars
+  for (let i = shootingStars.length - 1; i >= 0; i--) {
+    const ss = shootingStars[i];
+    const ex = ss.x - Math.cos(ss.angle) * ss.len;
+    const ey = ss.y - Math.sin(ss.angle) * ss.len;
+    const grad = sctx.createLinearGradient(ss.x, ss.y, ex, ey);
+    grad.addColorStop(0, `rgba(255,255,255,${ss.alpha})`);
+    grad.addColorStop(0.3, `rgba(200,180,255,${ss.alpha * 0.6})`);
+    grad.addColorStop(1, 'transparent');
+    sctx.beginPath();
+    sctx.moveTo(ss.x, ss.y);
+    sctx.lineTo(ex, ey);
+    sctx.strokeStyle = grad;
+    sctx.lineWidth = 1.5;
+    sctx.stroke();
+    ss.x += Math.cos(ss.angle) * ss.speed;
+    ss.y += Math.sin(ss.angle) * ss.speed;
+    ss.alpha -= 0.013;
+    if (ss.alpha <= 0) shootingStars.splice(i, 1);
+  }
+
+  requestAnimationFrame(animateSpace);
+}
+animateSpace();
+
+/* ─── Hero particle canvas (floating dots only) ─── */
 const canvas = document.getElementById('hero-canvas');
 const ctx = canvas.getContext('2d');
 let particles = [];
@@ -845,11 +969,11 @@ class Particle {
   reset() {
     this.x = Math.random() * canvas.width;
     this.y = Math.random() * canvas.height;
-    this.vx = (Math.random() - .5) * .4;
-    this.vy = (Math.random() - .5) * .4;
-    this.r = Math.random() * 1.5 + .5;
-    this.alpha = Math.random() * .5 + .1;
-    this.color = Math.random() > .5 ? '0,255,157' : '0,212,255';
+    this.vx = (Math.random() - .5) * .3;
+    this.vy = (Math.random() - .5) * .3;
+    this.r = Math.random() * 1.2 + .3;
+    this.alpha = Math.random() * .35 + .05;
+    this.color = Math.random() > .5 ? '192,132,252' : '244,114,182';
   }
   draw() {
     ctx.beginPath();
@@ -863,30 +987,11 @@ class Particle {
   }
 }
 
-for (let i = 0; i < 80; i++) particles.push(new Particle());
-
-function drawLines() {
-  for (let i = 0; i < particles.length; i++) {
-    for (let j = i + 1; j < particles.length; j++) {
-      const dx = particles[i].x - particles[j].x;
-      const dy = particles[i].y - particles[j].y;
-      const dist = Math.sqrt(dx*dx + dy*dy);
-      if (dist < 100) {
-        ctx.beginPath();
-        ctx.moveTo(particles[i].x, particles[i].y);
-        ctx.lineTo(particles[j].x, particles[j].y);
-        ctx.strokeStyle = `rgba(0,255,157,${.06 * (1 - dist/100)})`;
-        ctx.lineWidth = .5;
-        ctx.stroke();
-      }
-    }
-  }
-}
+for (let i = 0; i < 50; i++) particles.push(new Particle());
 
 function animate() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   particles.forEach(p => { p.update(); p.draw(); });
-  drawLines();
   requestAnimationFrame(animate);
 }
 animate();
